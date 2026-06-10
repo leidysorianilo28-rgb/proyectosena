@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detalle de alerta</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #eef0ea;
+      --surface: #ffffff;
+      --primary: #004f39;
+      --text: #1f2a23;
+      --muted: #5e6b63;
+      --line: #e3e5dc;
+      --warn: #d9a83c;
+      --danger: #d96b4f;
+      --info: #2d7c78;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px;
+    }
+
+    .shell {
+      width: min(980px, 100%);
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .topbar a {
+      text-decoration: none;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .topbar .meta {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 16px 32px rgba(34, 51, 41, 0.08);
+      margin-bottom: 18px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 1.4rem;
+    }
+
+    .badge.warn { background: var(--warn); }
+    .badge.danger { background: var(--danger); }
+    .badge.info { background: var(--info); }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+    }
+
+    .meta {
+      color: var(--muted);
+      margin: 0 0 18px;
+    }
+
+    .section {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--line);
+    }
+
+    .section h2 {
+      margin: 0 0 8px;
+      font-size: 1.2rem;
+    }
+
+    .section p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .detail-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 18px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .detail-list li {
+      background: #f8f9f4;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .detail-list strong {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 2px;
+      font-weight: 600;
+    }
+
+    .detail-list span {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .card.highlight {
+      border-color: rgba(0, 79, 57, 0.5);
+      box-shadow: 0 18px 36px rgba(0, 79, 57, 0.18);
+    }
+
+    @media (max-width: 680px) {
+      .detail-list {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <a href="index.html">Volver al inicio</a>
+      <span class="meta" id="alertCount"></span>
+    </div>
+
+    <div id="alertList"></div>
+  </div>
+
+  <script>
+    const data = {
+      aceite: {
+        title: "Cambio de aceite",
+        date: "24 Abril 2026",
+        summary: "Se aproxima el periodo recomendado para el cambio de aceite.",
+        advice: "Agenda una visita al taller y verifica el nivel de aceite.",
+        status: "Pendiente",
+        priority: "Media",
+        vehicle: "Mazda 2 - ABC123",
+        location: "Bogota, Taller recomendado",
+        nextStep: "Agendar cita",
+        updated: "12 Marzo 2026",
+        icon: "warning",
+        badge: "warn"
+      },
+      seguro: {
+        title: "Seguro vencido",
+        date: "20 Abril 2026",
+        summary: "Tu poliza de seguro esta por vencer o ya vencio.",
+        advice: "Renueva el seguro lo antes posible para evitar sanciones.",
+        status: "Urgente",
+        priority: "Alta",
+        vehicle: "Mazda 2 - ABC123",
+        location: "Bogota, Aseguradora",
+        nextStep: "Renovar poliza",
+        updated: "12 Marzo 2026",
+        icon: "privacy_tip",
+        badge: "danger"
+      },
+      revision: {
+        title: "Revision tecnico-mecanica",
+        date: "18 Abril 2026",
+        summary: "Se acerca la fecha limite para la revision tecnico-mecanica.",
+        advice: "Programa la inspeccion y confirma disponibilidad.",
+        status: "Programar",
+        priority: "Media",
+        vehicle: "Mazda 2 - ABC123",
+        location: "Bogota, Centro de revision",
+        nextStep: "Reservar cupo",
+        updated: "12 Marzo 2026",
+        icon: "build_circle",
+        badge: "info"
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const highlightId = params.get("id");
+    const list = document.getElementById("alertList");
+    const ids = Object.keys(data);
+
+    document.getElementById("alertCount").textContent = "Total alertas: " + ids.length;
+
+    ids.forEach((id) => {
+      const alert = data[id];
+      const card = document.createElement("article");
+      card.className = "card";
+      card.id = "alert-" + id;
+      if (id === highlightId) card.classList.add("highlight");
+
+      const details = [
+        ["Prioridad", alert.priority],
+        ["Vehiculo", alert.vehicle],
+        ["Ubicacion", alert.location],
+        ["Siguiente paso", alert.nextStep],
+        ["Ultima actualizacion", alert.updated]
+      ];
+
+      card.innerHTML =
+        '<div class="card-head">' +
+          '<div class="badge ' + alert.badge + '">' +
+            '<i class="material-icons">' + alert.icon + '</i>' +
+          '</div>' +
+          '<div>' +
+            '<h1>' + alert.title + '</h1>' +
+            '<p class="meta">' + alert.date + '</p>' +
+          '</div>' +
+        '</div>' +
+        '<p>' + alert.summary + '</p>' +
+        '<div class="section">' +
+          '<h2>Detalles</h2>' +
+          '<ul class="detail-list">' +
+            details.map(([label, value]) =>
+              '<li><strong>' + label + '</strong><span>' + value + '</span></li>'
+            ).join("") +
+          '</ul>' +
+        '</div>' +
+        '<div class="section">' +
+          '<h2>Recomendacion</h2>' +
+          '<p>' + alert.advice + '</p>' +
+        '</div>' +
+        '<div class="section">' +
+          '<h2>Estado</h2>' +
+          '<p>' + alert.status + '</p>' +
+        '</div>';
+
+      list.appendChild(card);
+    });
+
+    if (highlightId) {
+      const target = document.getElementById("alert-" + highlightId);
+      if (target) {
+        setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+      }
+    }
+  </script>
+</body>
+</html>

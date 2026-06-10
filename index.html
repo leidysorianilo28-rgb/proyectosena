@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inicio y Registro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+  <link type="text/css" rel="stylesheet" href="css/materialize.min.css" />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <link rel="icon" href="imagenes/logo.png"> 
+  <style>
+    :root {
+      --bg: #d9d9d9;
+      --surface: #f3f3f3;
+      --input: #e8e8e8;
+      --primary: #004f39;
+      --primary-dark: #004f40;
+      --text: #121212;
+      --muted: #666;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: var(--bg);
+      padding: 24px;
+    }
+
+    body.app-open {
+      display: block;
+      padding: 0;
+      background: #eef0ea;
+    }
+
+    nav {
+      background: #f9f9f6;
+      box-shadow: none;
+    }
+
+    .auth-card {
+      position: relative;
+      width: min(1020px, 100%);
+      min-height: 580px;
+      border-radius: 18px;
+      background: var(--surface);
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    }
+
+    .dashboard {
+      display: none;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(85, 127, 101, 0.1), transparent 26%),
+        linear-gradient(180deg, #f7f7f3 0%, #ecede7 100%);
+      color: #223329;
+    }
+
+    .dashboard-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 18px 34px;
+      background: #f9f9f6;
+      border-bottom: 1px solid rgba(34, 51, 41, 0.08);
+      box-shadow: none;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 2.2rem;
+      color: #2f6b3f;
+      letter-spacing: -1px;
+    }
+
+    .brand-logo {
+      width: 5rem;
+      height: 5rem;
+      object-fit: contain;
+    }
+
+    .brand-mark span:last-child {
+      color: #2f6b3f;
+    }
+
+    .dashboard-nav {
+      display: flex;
+      gap: 34px;
+      align-items: center;
+    }
+
+    .dashboard-nav a {
+      text-decoration: none;
+      color: #1b1b1b;
+      font-weight: 500;
+      padding: 10px 0;
+      border-bottom: 3px solid transparent;
+      transition: border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .dashboard-nav a.active,
+    .dashboard-nav a:hover {
+      color: #1b1b1b;
+      border-color: #2f6b3f;
+    }
+
+    .dashboard-shell {
+      padding: 18px 22px 26px;
+    }
+
+    .dashboard-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .toolbar-chip {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #fff;
+      color: #5b6b62;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      width: min(460px, 100%);
+      background: #fff;
+      border: 1px solid #d8ddd4;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .search-box input {
+      flex: 1;
+      border: none;
+      height: 40px;
+      padding: 0 14px;
+      font-size: 0.95rem;
+      outline: none;
+      box-shadow: none;
+      margin: 0;
+    }
+
+    .search-box button {
+      border: none;
+      background: #f3f4ef;
+      width: 46px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      color: #4a5f52;
+      cursor: pointer;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.9fr) minmax(280px, 0.85fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .map-card,
+    .alerts-card {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(43, 66, 51, 0.08);
+      border-radius: 22px;
+      box-shadow: 0 16px 32px rgba(34, 51, 41, 0.08);
+    }
+
+    .map-card {
+      overflow: hidden;
+      min-height: 520px;
+    }
+
+    .map-canvas {
+      position: relative;
+      min-height: 520px;
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.72) 0 2px, transparent 2px 80px),
+        linear-gradient(rgba(255, 255, 255, 0.72) 0 2px, transparent 2px 80px),
+        radial-gradient(circle at 18% 24%, rgba(113, 170, 108, 0.42), transparent 0 16%),
+        radial-gradient(circle at 82% 18%, rgba(113, 170, 108, 0.42), transparent 0 12%),
+        radial-gradient(circle at 72% 72%, rgba(113, 170, 108, 0.35), transparent 0 15%),
+        linear-gradient(135deg, #f0f1e9 0%, #e4e8db 100%);
+      background-size: 80px 80px, 80px 80px, auto, auto, auto, auto;
+    }
+
+    .map-live {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .map-road {
+      position: absolute;
+      border-radius: 999px;
+      opacity: 0.9;
+      z-index: 2;
+    }
+
+    .road-green {
+      background: #589a57;
+      box-shadow: 0 0 0 5px rgba(95, 158, 93, 0.12);
+    }
+
+    .road-red {
+      background: #db6d64;
+      box-shadow: 0 0 0 5px rgba(219, 109, 100, 0.12);
+    }
+
+    .map-marker,
+    .map-alert {
+      position: absolute;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 10px 18px rgba(0, 0, 0, 0.16);
+      z-index: 3;
+    }
+
+    .map-marker {
+      background: #2d7c78;
+    }
+
+    .map-alert {
+      background: #f0b233;
+      color: #43320a;
+      border-radius: 18px;
+      width: 64px;
+      height: 64px;
+    }
+
+    .map-alert.danger {
+      background: #ec8c57;
+      color: #fff;
+    }
+
+    .map-panel {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 4;
+    }
+
+    .map-road,
+    .map-marker,
+    .map-alert {
+      pointer-events: none;
+    }
+
+    .map-panel .tool {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.95);
+      color: #4f6558;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+    }
+
+    .alerts-card {
+      padding: 22px 18px;
+    }
+
+    .alerts-card h3 {
+      margin: 0 0 18px;
+      font-size: 2rem;
+      color: #202f27;
+    }
+
+    .alerts-link {
+      color: inherit;
+      text-decoration: none;
+      border-bottom: 2px solid transparent;
+      transition: border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .alerts-link:hover,
+    .alerts-link:focus {
+      color: #173f2d;
+      border-color: #173f2d;
+    }
+
+    .alert-item {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid #e3e5dc;
+      border-radius: 18px;
+      background: #fafaf7;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+      position: relative;
+      cursor: pointer;
+    }
+
+    .alert-link {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .alert-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      color: #fff;
+    }
+
+    .alert-icon.warning {
+      background: #d9a83c;
+    }
+
+    .alert-icon.danger {
+      background: #d96b4f;
+    }
+
+    .alert-icon.info {
+      background: #d7b14a;
+    }
+
+    .alert-item strong {
+      display: block;
+      font-size: 1.2rem;
+      color: #24352c;
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+
+    .alert-item span {
+      color: #55655d;
+      font-size: 0.96rem;
+    }
+
+    .forms {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 580px;
+    }
+
+    .form-pane {
+      display: grid;
+      place-items: center;
+      padding: 42px 46px;
+      transition: opacity 0.45s ease, transform 0.6s ease;
+    }
+
+    .form-inner {
+      width: min(420px, 100%);
+      text-align: center;
+    }
+
+    .form-inner h3 {
+      margin: 0 0 18px;
+      font-weight: 700;
+      color: var(--text);
+      font-size: clamp(2rem, 4vw, 3rem);
+    }
+
+    .sub {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .input-field {
+      background: var(--input);
+      margin: 10px 0;
+      padding-left: 44px;
+      border-radius: 0;
+    }
+
+    .input-field i.material-icons.prefix {
+      top: 13px;
+      left: 12px;
+      font-size: 20px;
+      color: #555;
+    }
+
+    .input-field input {
+      border-bottom: none !important;
+      box-shadow: none !important;
+      margin: 0;
+      height: 52px;
+      font-size: 1rem;
+    }
+
+    .input-field select.browser-default {
+      width: 100%;
+      height: 52px;
+      border: none;
+      outline: none;
+      box-shadow: none;
+      background: transparent;
+      font-size: 1rem;
+      color: var(--text);
+      padding-right: 8px;
+    }
+
+    .input-field input::placeholder {
+      color: #7a7a7a;
+    }
+
+    .forgot-link {
+      display: inline-block;
+      margin: 8px 0 16px;
+      color: #444;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      font-size: 0.98rem;
+    }
+
+    .cta-btn.btn {
+      width: 220px;
+      height: 52px;
+      line-height: 52px;
+      border-radius: 7px;
+      background: var(--primary);
+      box-shadow: none;
+      font-size: 1.05rem;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-top: 6px;
+    }
+
+    .cta-btn.btn:hover,
+    .cta-btn.btn:focus {
+      background: var(--primary-dark);
+      box-shadow: none;
+    }
+
+    .overlay {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 50%;
+      height: 100%;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 40px;
+      border-radius: 140px 0 0 140px;
+      transform: translateX(0);
+      transition: transform 0.7s ease, border-radius 0.7s ease;
+      z-index: 3;
+    }
+
+    .overlay h2 {
+      font-weight: 700;
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 4vw, 3rem);
+    }
+
+    .overlay p {
+      margin: 0 0 24px;
+      max-width: 360px;
+      line-height: 1.4;
+      font-size: 1.3rem;
+    }
+
+    .ghost.btn {
+      width: 220px;
+      height: 52px;
+      line-height: 48px;
+      border: 2px solid #fff;
+      background: transparent;
+      box-shadow: none;
+      border-radius: 8px;
+      text-transform: none;
+      font-size: 1.35rem;
+    }
+
+    .ghost.btn:hover,
+    .ghost.btn:focus {
+      background: #fff;
+      color: var(--primary-dark);
+      box-shadow: none;
+    }
+
+    .signup-pane {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(20px);
+    }
+
+    .signin-pane {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
+
+    .auth-card.active .overlay {
+      transform: translateX(-100%);
+      border-radius: 0 140px 140px 0;
+    }
+
+    .auth-card.active .signin-pane {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-20px);
+    }
+
+    .auth-card.active .signup-pane {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
+
+    @media (max-width: 900px) {
+      .auth-card {
+        min-height: 780px;
+      }
+
+      .forms {
+        grid-template-columns: 1fr;
+      }
+
+      .form-pane {
+        grid-column: 1;
+        grid-row: 1;
+        padding: 28px 20px;
+      }
+
+      .overlay {
+        left: 0;
+        top: auto;
+        bottom: 0;
+        width: 100%;
+        height: 40%;
+        border-radius: 34% 34% 0 0;
+      }
+
+      .overlay p {
+        font-size: 1.05rem;
+      }
+
+      .auth-card.active .overlay {
+        transform: translateY(-150%);
+        border-radius: 0 0 34% 34%;
+      }
+
+      .dashboard-header {
+        padding: 18px 20px;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .dashboard-nav {
+        gap: 18px;
+        flex-wrap: wrap;
+      }
+
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .map-card,
+      .map-canvas {
+        min-height: 420px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="auth-card" id="authCard">
+    <section class="forms">
+      <div class="form-pane signin-pane">
+        <div class="form-inner">
+          <h3>Iniciar Sesion</h3>
+          <p class="sub">Use su nombre y contrasena</p>
+
+          <div class="input-field">
+            <i class="material-icons prefix">person_outline</i>
+            <input id="login-email" type="email" placeholder="Nombres Completos" />
+          </div>
+
+          <div class="input-field">
+            <i class="material-icons prefix">lock_outline</i>
+            <input id="login-password" type="password" placeholder="Contrasena" />
+          </div>
+
+          <a class="forgot-link" href="#">Olvidaste tu contrasena?</a><br />
+          <button class="btn waves-effect cta-btn" type="button" id="loginBtn">Iniciar Sesion</button>
+        </div>
+      </div>
+
+      <div class="form-pane signup-pane">
+        <div class="form-inner">
+          <h3>Registrarse</h3>
+            <p class="sub">Complete sus datos para registrarse</p>
+
+            <div class="input-field">
+              <i class="material-icons prefix">badge</i>
+              <select id="register-document-type" class="browser-default">
+                <option value="" selected>Seleccione...</option>
+                <option value="cedula_ciudadania">CEDULA DE CIUDADANIA</option>
+                <option value="cedula_extranjeria_colombiana">CEDULA DE EXTRANJERIA COLOMBIANA</option>
+                <option value="cedula_extranjera">CEDULA EXTRANJERA</option>
+                <option value="documento_extranjero">DOCUMENTO EXTRANJERO</option>
+                <option value="pasaporte">PASAPORTE</option>
+                <option value="registro_civil">REGISTRO CIVIL</option>
+                <option value="tarjeta_identidad">TARJETA DE IDENTIDAD</option>
+              </select>
+            </div>
+
+            <div class="input-field">
+              <i class="material-icons prefix">confirmation_number</i>
+              <input id="register-document-number" type="text" placeholder="Numero de documento" />
+            </div>
+
+            <div class="input-field">
+              <i class="material-icons prefix">calendar_today</i>
+              <input id="register-birthdate" type="date" placeholder="Fecha de nacimiento" />
+            </div>
+
+            <div class="input-field">
+              <i class="material-icons prefix">person_outline</i>
+              <input id="register-full-name" type="text" placeholder="Nombre completo" />
+            </div>
+
+            <div class="input-field">
+              <i class="material-icons prefix">lock_outline</i>
+              <input id="register-password" type="password" placeholder="Crear contrasena" />
+            </div>
+
+          <button class="btn waves-effect cta-btn" type="button">Registrarse</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="overlay" id="overlay">
+      <div>
+        <h2 id="overlayTitle">Bienvenido!</h2>
+        <p id="overlayText">Ingrese sus datos personales para usar todas las funciones del sitio</p>
+        <button class="btn ghost waves-effect" type="button" id="toggleBtn">Registrarse</button>
+      </div>
+    </section>
+  </main>
+
+  <section class="dashboard" id="dashboard">
+    <header class="dashboard-header">
+      <div class="brand-mark">
+        <img src="imagenes/logo.png" alt="RuedaLibre" class="brand-logo" />
+        <span>RuedaLibre</span>
+      </div>
+      <nav class="dashboard-nav" aria-label="Navegacion principal">
+        <a href="#" class="active">Inicio</a>
+        <a href="#">Mis Vehiculos</a>
+        <a href="#">Talleres</a>
+        <a href="alert-detail.html">Alertas</a>
+        <a href="#">Cuenta</a>
+      </nav>
+    </header>
+
+    <div class="dashboard-shell">
+      <div class="dashboard-toolbar">
+        <div class="toolbar-chip">
+          <i class="material-icons">layers</i>
+        </div>
+        <div class="search-box">
+          <input type="text" placeholder="Busca zonas de tu interes" />
+          <button type="button" aria-label="Buscar">
+            <i class="material-icons">search</i>
+          </button>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <section class="map-card" aria-label="Mapa de alertas">
+          <div class="map-canvas">
+            <div id="liveMap" class="map-live" aria-label="Mapa interactivo"></div>
+            
+          </div>
+        </section>
+
+        <aside class="alerts-card">
+          <h3><a class="alerts-link" href="alert-detail.html">Alertas</a></h3>
+
+          <article class="alert-item">
+            <a class="alert-link" href="alert-detail.html?id=aceite" aria-label="Ver alerta Cambio de aceite"></a>
+            <div class="alert-icon warning"><i class="material-icons">warning</i></div>
+            <div>
+              <strong>Cambio de aceite</strong>
+              <span>24 Abril 2026</span>
+            </div>
+          </article>
+
+          <article class="alert-item">
+            <a class="alert-link" href="alert-detail.html?id=seguro" aria-label="Ver alerta Seguro vencido"></a>
+            <div class="alert-icon danger"><i class="material-icons">privacy_tip</i></div>
+            <div>
+              <strong>Seguro vencido</strong>
+              <span>20 Abril 2026</span>
+            </div>
+          </article>
+
+          <article class="alert-item">
+            <a class="alert-link" href="alert-detail.html?id=revision" aria-label="Ver alerta Revision tecnico-mecanica"></a>
+            <div class="alert-icon info"><i class="material-icons">build_circle</i></div>
+            <div>
+              <strong>Revision tecnico-mecanica</strong>
+              <span>18 Abril 2026</span>
+            </div>
+          </article>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <script src="js/materialize.min.js"></script>
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script>
+    const body = document.body;
+    const card = document.getElementById("authCard");
+    const dashboard = document.getElementById("dashboard");
+    const loginBtn = document.getElementById("loginBtn");
+    const title = document.getElementById("overlayTitle");
+    const text = document.getElementById("overlayText");
+    const toggleBtn = document.getElementById("toggleBtn");
+    let liveMap = null;
+
+    function setOverlay(active) {
+      if (active) {
+        title.textContent = "Hola!";
+        text.textContent = "Registrese con sus datos personales para usar todas las funciones del sitio";
+        toggleBtn.textContent = "Iniciar Sesion";
+      } else {
+        title.textContent = "Bienvenido!";
+        text.textContent = "Ingrese sus datos personales para usar todas las funciones del sitio";
+        toggleBtn.textContent = "Registrarse";
+      }
+    }
+
+    function initLiveMap() {
+      if (liveMap || !window.L) return;
+      liveMap = L.map("liveMap", {
+        zoomControl: false,
+        scrollWheelZoom: true
+      }).setView([4.7110, -74.0721], 12);
+
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap contributors"
+      }).addTo(liveMap);
+
+      L.control.zoom({ position: "bottomright" }).addTo(liveMap);
+      L.marker([4.7109, -74.0723]).addTo(liveMap);
+    }
+
+    toggleBtn.addEventListener("click", () => {
+      card.classList.toggle("active");
+      setOverlay(card.classList.contains("active"));
+    });
+
+    loginBtn.addEventListener("click", () => {
+      card.style.display = "none";
+      dashboard.style.display = "block";
+      body.classList.add("app-open");
+      initLiveMap();
+      if (liveMap) {
+        setTimeout(() => liveMap.invalidateSize(), 120);
+      }
+    });
+
+    setOverlay(false);
+  </script>
+  
+</body>
+
+</html>
